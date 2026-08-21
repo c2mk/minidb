@@ -13,6 +13,7 @@ public:
   int32_t readInt32();
   bool readBool();
   std::string readString();
+  void readBytes(void *data, std::size_t size);
 
   template <typename Enum>
   Enum readEnum()

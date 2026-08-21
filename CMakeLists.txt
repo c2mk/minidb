@@ -6,9 +6,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_library(dbms_lib
-
+    src/dbEngine.cpp
     src/catalog.cpp
-    src/dispatcher.cpp
     src/executor.cpp
     src/result.cpp
     src/shell.cpp

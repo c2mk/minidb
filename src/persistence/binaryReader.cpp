@@ -63,7 +63,7 @@ std::string BinaryReader::readString()
   // The string must already have allocated memory.
   // This creates exactly length bytes.
   in_.read(value.data(), length);
-  // why is vallue.data() writable
+  // why is value.data() writable
   // value.data() returns char* since c++17 for a non-const string
   if (!in_)
   {
@@ -71,6 +71,18 @@ std::string BinaryReader::readString()
   }
 
   return value;
+}
+
+void BinaryReader::readBytes(void *data, std::size_t size)
+{
+  in_.read(
+      static_cast<char *>(data),
+      size);
+
+  if (!in_)
+  {
+    throw std::runtime_error("Failed reading bytes.");
+  }
 }
 
 // DataType BinaryReader::readDataType()

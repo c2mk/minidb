@@ -100,6 +100,8 @@ int main()
   {
     PersistenceManager pm;
 
+    Catalog original;
+
     Schema schema =
         {
             {.name = "id",
@@ -117,61 +119,66 @@ int main()
              .isPrimaryKey = false,
              .isNotNull = false}};
 
-    TableHeap original(schema);
+    original.createTable("users", schema);
 
-    original.insertRow(
+    auto &users = original.getTable("users");
+
+    users.insertRow(
         {1,
          std::string("Alice"),
          20});
 
-    original.insertRow(
+    users.insertRow(
         {2,
          std::string("Bob"),
          std::monostate{}});
 
-    original.insertRow(
+    users.insertRow(
         {-5,
          std::string(""),
          -100});
 
-    std::cout << "ORIGINAL TABLE";
-    printTable(original);
+    // SAVE
+    pm.saveCatalog(original, "db_data/catalog_test.bin");
 
-    // WRITE
+    std::cout << "SAVE SUCCESS\n";
+
+    // LOAD
+    Catalog loaded =
+        pm.loadCatalog("db_data/catalog_test.bin");
+
+    std::cout << "LOAD SUCCESS\n";
+
+    if (original.tableNames().size() != loaded.tableNames().size())
     {
-      BinaryWriter writer("full_table_test.bin");
-      pm.writeTableHeap(writer, original);
+      std::cout << "FAIL: table count differs\n";
+      return 0;
     }
 
-    std::cout << "\nWRITE SUCCESS\n";
-
-    // READ
-    TableHeap loaded =
-        [&]()
+    for (const auto &name : original.tableNames())
     {
-      BinaryReader reader("full_table_test.bin");
-      return pm.readTableHeap(reader);
-    }();
+      if (!loaded.tableExists(name))
+      {
+        std::cout << "FAIL: missing table " << name << '\n';
+        return 0;
+      }
 
-    std::cout << "\nLOADED TABLE";
-    printTable(loaded);
-
-    if (compareTables(original, loaded))
-    {
-      std::cout
-          << "\n\nPASS: Tables identical after serialization\n";
+      if (!compareTables(
+              original.getTable(name),
+              loaded.getTable(name)))
+      {
+        std::cout << "FAIL: table differs: "
+                  << name << '\n';
+        return 0;
+      }
     }
-    else
-    {
-      std::cout
-          << "\n\nFAIL: Tables differ\n";
-    }
+
+    std::cout << "PASS: Catalog identical after serialization\n";
   }
   catch (const std::exception &e)
   {
-    std::cout
-        << "ERROR: "
-        << e.what()
-        << '\n';
+    std::cout << "ERROR: "
+              << e.what()
+              << '\n';
   }
 }

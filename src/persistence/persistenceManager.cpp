@@ -1,5 +1,54 @@
 #include "persistence/persistenceManager.hpp"
 
+#include <stdexcept>
+
+void PersistenceManager::saveCatalog(
+    const Catalog &catalog,
+    const std::string &filename)
+{
+  BinaryWriter writer(filename);
+
+  writeHeader(writer);
+  writeCatalog(writer, catalog);
+}
+
+Catalog PersistenceManager::loadCatalog(
+    const std::string &filename)
+{
+  BinaryReader reader(filename);
+
+  readHeader(reader);
+  return readCatalog(reader);
+}
+
+void PersistenceManager::writeHeader(BinaryWriter &writer)
+{
+  writer.writeBytes(Magic.data(), Magic.size());
+  writer.writeUInt32(FormatVersion);
+}
+
+void PersistenceManager::readHeader(BinaryReader &reader)
+{
+  std::string magic(Magic.size(), '\0');
+
+  reader.readBytes(magic.data(), magic.size());
+
+  if (magic != Magic)
+  {
+    throw std::runtime_error(
+        "Invalid database file: bad magic number.");
+  }
+
+  uint32_t version = reader.readUInt32();
+
+  if (version != FormatVersion)
+  {
+    throw std::runtime_error(
+        "Unsupported database format version: " +
+        std::to_string(version));
+  }
+}
+
 void PersistenceManager::writeDataType(BinaryWriter &writer, DataType type)
 {
   writer.writeEnum(type);

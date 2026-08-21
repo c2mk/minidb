@@ -15,6 +15,7 @@ public:
   void writeInt32(int32_t value);
   void writeBool(bool value);
   void writeString(const std::string &value);
+  void writeBytes(const void *data, std::size_t size);
 
   template <typename Enum>
   void writeEnum(Enum value)

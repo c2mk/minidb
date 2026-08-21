@@ -1,37 +1,112 @@
 #include "shell.hpp"
-#include "dispatcher.hpp"
+
+#include "dbEngine.hpp"
 #include "parser/tokenizer.hpp"
 #include "parser/parser.hpp"
 
 #include <iostream>
 #include <string>
+#include <variant>
+
+namespace
+{
+  void printValue(const Value &value)
+  {
+    if (std::holds_alternative<int>(value))
+    {
+      std::cout << std::get<int>(value);
+    }
+    else if (std::holds_alternative<std::string>(value))
+    {
+      std::cout << std::get<std::string>(value);
+    }
+    else if (std::holds_alternative<std::monostate>(value))
+    {
+      std::cout << "NULL";
+    }
+  }
+
+  void printResult(const QueryResult &result)
+  {
+    if (!result.success)
+    {
+      std::cout << result.message << '\n';
+      return;
+    }
+
+    if (result.columnNames.empty())
+    {
+      std::cout << result.message << '\n';
+      return;
+    }
+
+    for (size_t i = 0; i < result.columnNames.size(); ++i)
+    {
+      std::cout << result.columnNames[i];
+
+      if (i + 1 < result.columnNames.size())
+      {
+        std::cout << " | ";
+      }
+    }
+
+    std::cout << '\n';
+
+    for (const auto &row : result.rows)
+    {
+      for (size_t i = 0; i < row.size(); ++i)
+      {
+        printValue(row[i]);
+
+        if (i + 1 < row.size())
+        {
+          std::cout << " | ";
+        }
+      }
+
+      std::cout << '\n';
+    }
+  }
+}
+
+Shell::Shell(DBEngine &engine)
+    : engine_(engine)
+{
+}
 
 void Shell::run()
 {
-  Dispatcher dispatcher;
   while (true)
   {
     std::cout << "db> ";
 
     std::string input;
+
     if (!std::getline(std::cin, input))
     {
       break;
     }
+
     if (input.empty())
     {
       continue;
     }
+
     try
     {
       Tokenizer tokenizer(input);
       Parser parser(tokenizer.tokenize());
-      dispatcher.dispatch(parser.parse());
+
+      Statement stmt = parser.parse();
+      QueryResult result = engine_.execute(stmt);
+
+      printResult(result);
     }
     catch (const std::exception &err)
     {
       std::cout << "Error: " << err.what() << '\n';
     }
   }
+
   std::cout << "Bye!\n";
 }

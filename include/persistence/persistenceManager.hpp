@@ -6,6 +6,7 @@
 #include "storage/table.hpp"
 
 #include <string>
+#include <string_view>
 
 class PersistenceManager
 {
@@ -15,7 +16,13 @@ public:
 
     Catalog loadCatalog(const std::string &filename);
 
-    // private:
+private:
+    static constexpr uint32_t FormatVersion = 1;
+    static constexpr std::string Magic = "DBMS";
+
+    void writeHeader(BinaryWriter &writer);
+    void readHeader(BinaryReader &reader);
+
     void writeDataType(
         BinaryWriter &writer,
         DataType type);
