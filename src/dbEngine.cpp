@@ -29,6 +29,7 @@ void DBEngine::open(const std::string &filename)
     throw std::runtime_error(
         "Database filename cannot be empty.");
   }
+
   // we shouldnt ever partially modify current catalog incase loading fails midway
   Catalog loadedCatalog;
 
@@ -55,6 +56,7 @@ void DBEngine::save()
       catalog_,
       filename_);
 }
+
 void DBEngine::close()
 {
   if (!isOpen_)

@@ -18,7 +18,7 @@ public:
 
 private:
     static constexpr uint32_t FormatVersion = 1;
-    static constexpr std::string Magic = "DBMS";
+    static constexpr std::string Magic = "c2mk";
 
     void writeHeader(BinaryWriter &writer);
     void readHeader(BinaryReader &reader);

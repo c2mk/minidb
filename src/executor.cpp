@@ -40,10 +40,10 @@ namespace
       throw std::runtime_error(
           "Type mismatch in comparison");
 
-    if (std::holds_alternative<int>(lhs))
+    if (std::holds_alternative<DbInt>(lhs))
     {
-      int left = std::get<int>(lhs);
-      int right = std::get<int>(rhs);
+      DbInt left = std::get<DbInt>(lhs);
+      DbInt right = std::get<DbInt>(rhs);
 
       if (op == "=")
         return left == right;
@@ -149,7 +149,7 @@ namespace
       switch (column.type)
       {
       case DataType::Int:
-        if (!std::holds_alternative<int>(value))
+        if (!std::holds_alternative<DbInt>(value))
           throw std::runtime_error("Type mismatch for column '" + column.name + "'");
         break;
       case DataType::Text:

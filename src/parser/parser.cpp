@@ -168,8 +168,8 @@ ColumnDef Parser::parseColumnDef()
 
 SelectStatement Parser::parseSelect()
 {
-  // SELECT * FROM users WHERE name = 'abhi';
-  // SELECT id from users WHERE name = 'abhi';
+  // SELECT * FROM student WHERE name = 'abhi';
+  // SELECT id from student WHERE name = 'abhi';
 
   SelectStatement stmt;
   advance();
@@ -219,7 +219,7 @@ SelectStatement Parser::parseSelect()
 
 InsertStatement Parser::parseInsert()
 {
-  // INSERT INTO student VALUES (1, 'abc')
+  // INSERT INTO student VALUES (1, 'abhi')
 
   InsertStatement stmt;
 

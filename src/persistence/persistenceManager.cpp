@@ -119,11 +119,11 @@ void PersistenceManager::writeValue(BinaryWriter &writer, const Value &value)
   {
     writer.writeEnum(ValueType::Null);
   }
-  else if (std::holds_alternative<int>(value))
+  else if (std::holds_alternative<DbInt>(value))
   {
     writer.writeEnum(ValueType::Int);
 
-    writer.writeInt32(static_cast<int32_t>(std::get<int>(value)));
+    writer.writeInt32(std::get<DbInt>(value));
   }
   else if (std::holds_alternative<std::string>(value))
   {
@@ -144,9 +144,7 @@ Value PersistenceManager::readValue(BinaryReader &reader)
 
   case ValueType::Int:
   {
-    int value = static_cast<int>(reader.readInt32());
-
-    return value;
+    return reader.readInt32();
   }
 
   case ValueType::Text:

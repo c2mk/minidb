@@ -12,9 +12,9 @@ namespace
 {
   void printValue(const Value &value)
   {
-    if (std::holds_alternative<int>(value))
+    if (std::holds_alternative<DbInt>(value))
     {
-      std::cout << std::get<int>(value);
+      std::cout << std::get<DbInt>(value);
     }
     else if (std::holds_alternative<std::string>(value))
     {
@@ -69,10 +69,7 @@ namespace
   }
 }
 
-Shell::Shell(DBEngine &engine)
-    : engine_(engine)
-{
-}
+Shell::Shell(DBEngine &engine) : engine_(engine) {}
 
 void Shell::run()
 {
@@ -94,7 +91,13 @@ void Shell::run()
 
     try
     {
+      // purpose of the class Tokenizer is to be used by Class Parser
+      // only the method tonkenize() seems to be of use, since its the only public member function of class Tokenizer
+      // do we really then need a class like Tokenizer ?
+
       Tokenizer tokenizer(input);
+
+      // Maybe a parser should have a Tokenizer, composition style
       Parser parser(tokenizer.tokenize());
 
       Statement stmt = parser.parse();

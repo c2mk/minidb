@@ -7,9 +7,9 @@
 
 void printValue(const Value &value)
 {
-  if (std::holds_alternative<int>(value))
+  if (std::holds_alternative<DbInt>(value))
   {
-    std::cout << std::get<int>(value);
+    std::cout << std::get<DbInt>(value);
   }
   else if (std::holds_alternative<std::string>(value))
   {

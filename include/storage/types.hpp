@@ -3,6 +3,7 @@
 #include <string>
 #include <variant>
 #include <vector>
+#include <cstdint>
 
 // This answers:
 // "What kind of data is this column supposed to contain?"
@@ -26,7 +27,8 @@ enum class ValueType
 };
 
 // If they were defined as structs, inserting values would be ugly
-using Value = std::variant<std::monostate, int, std::string>;
+using DbInt = std::int32_t;
+using Value = std::variant<std::monostate, DbInt, std::string>;
 using Row = std::vector<Value>;
 
 struct ColumnSchema
