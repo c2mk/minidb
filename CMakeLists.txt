@@ -5,6 +5,22 @@ project(dbms)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+include(CTest)
+include(FetchContent)
+
+if(BUILD_TESTING)
+    FetchContent_Declare(
+        googletest
+        URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip
+    )
+
+    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+
+    FetchContent_MakeAvailable(googletest)
+
+    include(GoogleTest)
+endif()
+
 add_library(dbms_lib
     src/dbEngine.cpp
     src/catalog.cpp
@@ -54,5 +70,41 @@ add_executable(persistence_debug
  debug/persistence_debug.cpp
  )
 target_link_libraries(persistence_debug PRIVATE dbms_lib)
+
+if(BUILD_TESTING)
+
+    add_executable(storage_tests
+        tests/storage_tests.cpp
+    )
+    target_link_libraries(storage_tests
+        PRIVATE
+        dbms_lib
+        GTest::gtest_main
+    )
+    gtest_discover_tests(storage_tests)
+
+
+    add_executable(executor_tests
+        tests/executor_tests.cpp
+    )
+    target_link_libraries(executor_tests
+        PRIVATE
+        dbms_lib
+        GTest::gtest_main
+    )
+    gtest_discover_tests(executor_tests)
+
+
+    add_executable(persistence_tests
+        tests/persistence_tests.cpp
+    )
+    target_link_libraries(persistence_tests
+        PRIVATE
+        dbms_lib
+        GTest::gtest_main
+    )
+    gtest_discover_tests(persistence_tests)
+
+endif()
 
 # cmake -G "MinGW Makefiles" -B build
