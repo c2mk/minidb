@@ -20,8 +20,7 @@ public:
   template <typename Enum>
   void writeEnum(Enum value)
   {
-    static_assert(std::is_enum_v<Enum>,
-                  "writeEnum requires an enum type");
+    static_assert(std::is_enum_v<Enum>, "writeEnum requires an enum type");
 
     writeUInt32(static_cast<uint32_t>(value));
   }

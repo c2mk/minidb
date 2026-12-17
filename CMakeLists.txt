@@ -5,6 +5,7 @@ project(dbms)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+
 include(CTest)
 include(FetchContent)
 
@@ -33,6 +34,7 @@ add_library(dbms_lib
 
     src/storage/table.cpp
     src/storage/types.cpp
+    src/storage/diskManager.cpp
 
     src/persistence/binaryReader.cpp
     src/persistence/binaryWriter.cpp
@@ -40,6 +42,15 @@ add_library(dbms_lib
 
 )
 target_include_directories(dbms_lib PUBLIC include)
+if(MSVC)
+target_compile_options(dbms_lib PRIVATE /W4)
+else()
+target_compile_options(dbms_lib PRIVATE
+-Wall
+-Wextra
+-Wpedantic
+)
+endif()
 
 add_executable(dbms
     src/main.cpp
