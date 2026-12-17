@@ -116,6 +116,16 @@ if(BUILD_TESTING)
     )
     gtest_discover_tests(persistence_tests)
 
+    add_executable(diskManagerTests
+    tests/diskManager_tests.cpp
+    )
+    target_link_libraries(diskManagerTests
+        PRIVATE
+        dbms_lib
+        GTest::gtest_main
+    )
+    gtest_discover_tests(diskManagerTests)
+
 endif()
 
 # cmake -G "MinGW Makefiles" -B build
